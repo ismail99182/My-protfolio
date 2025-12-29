@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alex Rivera | Creative Developer & Designer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-gradient {
+            background: radial-gradient(circle at 50% 50%, rgba(79, 70, 229, 0.15) 0%, rgba(2, 6, 23, 0) 50%);
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #818cf8, #c084fc, #fb7185);
+            /* -webkit-background-clip: text; */
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #818cf8;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-10px);
+            border-color: rgba(129, 140, 248, 0.4);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 20px rgba(129, 140, 248, 0.1);
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #020617;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .loader {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: #020617;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease-out;
+        }
+    </style>
+</head>
+<body class="custom-scrollbar">
+
+    <!-- Loader -->
+    <div id="loader" class="loader">
+        <div class="relative flex flex-col items-center">
+            <div class="w-16 h-16 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
+            <p class="mt-4 text-slate-400 font-medium tracking-widest text-sm uppercase">Initializing Experience</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center glass rounded-2xl px-6 py-3">
+            <a href="#" class="text-2xl font-extrabold tracking-tighter text-white flex items-center gap-2">
+                <span class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-sm">AR</span>
+                ALEX.
+            </a>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#about" class="nav-link text-sm font-medium text-slate-300 hover:text-white">About</a>
+                <a href="#projects" class="nav-link text-sm font-medium text-slate-300 hover:text-white">Projects</a>
+                <a href="#experience" class="nav-link text-sm font-medium text-slate-300 hover:text-white">Experience</a>
+                <a href="#contact" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition-all shadow-lg shadow-indigo-500/20">Hire Me</a>
+            </div>
+
+            <button class="md:hidden text-white" id="mobile-menu-btn">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 z-40 bg-slate-950 hidden flex-col items-center justify-center gap-8 text-2xl font-bold">
+        <button id="close-menu" class="absolute top-8 right-8 text-white"><i data-lucide="x" class="w-8 h-8"></i></button>
+        <a href="#about" class="mobile-link">About</a>
+        <a href="#projects" class="mobile-link">Projects</a>
+        <a href="#experience" class="mobile-link">Experience</a>
+        <a href="#contact" class="mobile-link">Contact</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen flex items-center justify-center pt-20 overflow-hidden">
+        <div id="canvas-container"></div>
+        <div class="hero-gradient absolute inset-0"></div>
+        
+        <div class="container mx-auto px-6 z-10 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-bold uppercase tracking-wider mb-8 animate-bounce">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                </span>
+                Available for new opportunities
+            </div>
+            
+            <h1 class="text-5xl md:text-8xl font-black mb-6 tracking-tight leading-none">
+                Designing <span class="text-gradient">Digital</span><br>Distinction.
+            </h1>
+            <p class="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
+                A full-stack creative building immersive digital experiences that merge cutting-edge technology with minimalist aesthetics.
+            </p>
+            
+            <div class="flex flex-col md:flex-row items-center justify-center gap-4">
+                <a href="#projects" class="group relative px-8 py-4 bg-white text-slate-950 font-bold rounded-2xl overflow-hidden transition-all hover:scale-105 active:scale-95">
+                    <span class="relative z-10 flex items-center gap-2">View Portfolio <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i></span>
+                </a>
+                <a href="#contact" class="px-8 py-4 glass text-white font-bold rounded-2xl hover:bg-slate-800 transition-all border border-slate-700">
+                    Let's Talk
+                </a>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce opacity-50">
+            <i data-lucide="chevron-down" class="w-6 h-6"></i>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-20 border-y border-slate-900 bg-slate-950/50">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center" data-aos="fade-up">
+                    <div class="text-4xl md:text-5xl font-black text-white mb-2">5+</div>
+                    <div class="text-slate-500 text-sm font-semibold uppercase tracking-widest">Years Exp.</div>
+                </div>
+                <div class="text-center" data-aos="fade-up" data-aos-delay="100">
+                    <div class="text-4xl md:text-5xl font-black text-white mb-2">40+</div>
+                    <div class="text-slate-500 text-sm font-semibold uppercase tracking-widest">Projects Done</div>
+                </div>
+                <div class="text-center" data-aos="fade-up" data-aos-delay="200">
+                    <div class="text-4xl md:text-5xl font-black text-white mb-2">12</div>
+                    <div class="text-slate-500 text-sm font-semibold uppercase tracking-widest">Awards Won</div>
+                </div>
+                <div class="text-center" data-aos="fade-up" data-aos-delay="300">
+                    <div class="text-4xl md:text-5xl font-black text-white mb-2">100%</div>
+                    <div class="text-slate-500 text-sm font-semibold uppercase tracking-widest">Satisfaction</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-24 relative">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+                <div class="max-w-xl">
+                    <h2 class="text-indigo-500 font-bold uppercase tracking-widest text-sm mb-4">Selected Work</h2>
+                    <h3 class="text-4xl md:text-5xl font-extrabold text-white">Crafting Digital Excellence Through Design.</h3>
+                </div>
+                <a href="#" class="group flex items-center gap-2 text-slate-400 hover:text-white font-bold transition-colors">
+                    Explore All Projects <i data-lucide="arrow-up-right" class="w-5 h-5 group-hover:rotate-45 transition-transform"></i>
+                </a>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Project 1 -->
+                <div class="group relative card-hover bg-slate-900/40 border border-slate-800 rounded-3xl overflow-hidden p-4">
+                    <div class="relative aspect-video rounded-2xl overflow-hidden mb-6 bg-slate-800">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 to-transparent opacity-60"></div>
+                        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800" alt="Nexus App" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute bottom-6 left-6 flex gap-2">
+                            <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-semibold">Web3</span>
+                            <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-semibold">React</span>
+                        </div>
+                    </div>
+                    <h4 class="text-2xl font-bold text-white mb-2">Nexus Crypto Dashboard</h4>
+                    <p class="text-slate-400 mb-6">Real-time asset tracking and portfolio management for the modern investor.</p>
+                    <a href="#" class="inline-flex items-center gap-2 text-indigo-400 font-bold hover:text-indigo-300 transition-colors">
+                        View Case Study <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="group relative card-hover bg-slate-900/40 border border-slate-800 rounded-3xl overflow-hidden p-4">
+                    <div class="relative aspect-video rounded-2xl overflow-hidden mb-6 bg-slate-800">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 to-transparent opacity-60"></div>
+                        <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&q=80&w=800" alt="Artemis" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute bottom-6 left-6 flex gap-2">
+                            <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-semibold">E-Commerce</span>
+                            <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-semibold">Next.js</span>
+                        </div>
+                    </div>
+                    <h4 class="text-2xl font-bold text-white mb-2">Artemis Fashion Hub</h4>
+                    <p class="text-slate-400 mb-6">A high-end luxury fashion store with seamless checkout and AI styling.</p>
+                    <a href="#" class="inline-flex items-center gap-2 text-indigo-400 font-bold hover:text-indigo-300 transition-colors">
+                        View Case Study <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services / Skills -->
+    <section id="about" class="py-24 bg-slate-950">
+        <div class="container mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="relative">
+                    <div class="absolute -top-10 -left-10 w-40 h-40 bg-indigo-600/20 blur-3xl"></div>
+                    <h2 class="text-indigo-500 font-bold uppercase tracking-widest text-sm mb-4">Core Expertise</h2>
+                    <h3 class="text-4xl md:text-5xl font-extrabold text-white mb-8">Bridging imagination with technical prowess.</h3>
+                    <p class="text-slate-400 text-lg mb-8 leading-relaxed">
+                        I specialize in creating high-performance websites and applications that aren't just tools, but digital assets that drive growth and engagement.
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-indigo-600/10 rounded-xl flex items-center justify-center shrink-0 border border-indigo-500/20">
+                                <i data-lucide="layout" class="text-indigo-500"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-white font-bold mb-1">User Experience Design</h5>
+                                <p class="text-slate-500 text-sm">Crafting intuitive journeys that users love to follow and return to.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-rose-600/10 rounded-xl flex items-center justify-center shrink-0 border border-rose-500/20">
+                                <i data-lucide="code-2" class="text-rose-500"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-white font-bold mb-1">Modern Development</h5>
+                                <p class="text-slate-500 text-sm">Building with React, Next.js, and Node for scalable, robust solutions.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-emerald-600/10 rounded-xl flex items-center justify-center shrink-0 border border-emerald-500/20">
+                                <i data-lucide="zap" class="text-emerald-500"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-white font-bold mb-1">Performance SEO</h5>
+                                <p class="text-slate-500 text-sm">Optimizing for speed and search engines to ensure maximum visibility.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-4 pt-8">
+                        <div class="glass p-8 rounded-3xl text-center card-hover">
+                            <i data-lucide="figma" class="w-10 h-10 mx-auto mb-4 text-white opacity-40"></i>
+                            <div class="font-bold text-white">Figma</div>
+                        </div>
+                        <div class="glass p-8 rounded-3xl text-center card-hover">
+                            <i data-lucide="box" class="w-10 h-10 mx-auto mb-4 text-white opacity-40"></i>
+                            <div class="font-bold text-white">React</div>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="glass p-8 rounded-3xl text-center card-hover">
+                            <i data-lucide="database" class="w-10 h-10 mx-auto mb-4 text-white opacity-40"></i>
+                            <div class="font-bold text-white">Prisma</div>
+                        </div>
+                        <div class="glass p-8 rounded-3xl text-center card-hover">
+                            <i data-lucide="terminal" class="w-10 h-10 mx-auto mb-4 text-white opacity-40"></i>
+                            <div class="font-bold text-white">Node.js</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 relative overflow-hidden">
+        <div class="container mx-auto px-6">
+            <div class="glass p-8 md:p-16 rounded-[3rem] border-slate-800 relative overflow-hidden">
+                <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-indigo-600/20 blur-3xl"></div>
+                
+                <div class="grid lg:grid-cols-2 gap-16 relative z-10">
+                    <div>
+                        <h2 class="text-5xl font-black text-white mb-6">Ready to start your <span class="text-indigo-500">next project?</span></h2>
+                        <p class="text-slate-400 text-lg mb-10 leading-relaxed">
+                            Have an idea that could change the industry? Let's talk about how we can build it together.
+                        </p>
+                        
+                        <div class="space-y-6">
+                            <a href="mailto:hello@alexrivera.com" class="flex items-center gap-4 group">
+                                <div class="w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center group-hover:bg-indigo-600 transition-colors">
+                                    <i data-lucide="mail" class="text-white"></i>
+                                </div>
+                                <div>
+                                    <div class="text-slate-500 text-xs font-bold uppercase">Email Me</div>
+                                    <div class="text-white font-bold text-lg">hello@alexrivera.com</div>
+                                </div>
+                            </a>
+                            <div class="flex items-center gap-4 group">
+                                <div class="w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center">
+                                    <i data-lucide="map-pin" class="text-white"></i>
+                                </div>
+                                <div>
+                                    <div class="text-slate-500 text-xs font-bold uppercase">Location</div>
+                                    <div class="text-white font-bold text-lg">San Francisco, CA</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                   
